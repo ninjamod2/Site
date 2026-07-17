@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0d1b3e"/>
+      <stop offset="100%" stop-color="#050c1a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="neon">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow-filter">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="200" cy="200" r="200" fill="url(#glow)"/>
+
+  <!-- Outer ring -->
+  <circle cx="200" cy="200" r="165" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-opacity="0.4"
+    stroke-dasharray="8 6"/>
+
+  <!-- Ninja body / silhouette -->
+  <!-- Head wrap band -->
+  <ellipse cx="200" cy="148" rx="68" ry="72" fill="#0a1628" stroke="#00d4ff" stroke-width="1.5" filter="url(#neon)"/>
+  <!-- Headband -->
+  <rect x="133" y="138" width="134" height="24" rx="4" fill="#001a33" stroke="#00d4ff" stroke-width="1.5"/>
+  <!-- Headband kanji line -->
+  <line x1="133" y1="150" x2="267" y2="150" stroke="#00d4ff" stroke-width="0.8" stroke-opacity="0.5"/>
+  <!-- Eyes (glowing) -->
+  <ellipse cx="176" cy="150" rx="10" ry="5" fill="#00d4ff" filter="url(#glow-filter)" opacity="0.9"/>
+  <ellipse cx="224" cy="150" rx="10" ry="5" fill="#00d4ff" filter="url(#glow-filter)" opacity="0.9"/>
+  <!-- Eye pupils -->
+  <ellipse cx="176" cy="150" rx="5" ry="4" fill="#001a33"/>
+  <ellipse cx="224" cy="150" rx="5" ry="4" fill="#001a33"/>
+  <!-- Eye shine -->
+  <circle cx="179" cy="148" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <circle cx="227" cy="148" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <!-- Mask (lower face) -->
+  <path d="M133 162 Q133 220 200 220 Q267 220 267 162 Z" fill="#0a1628" stroke="#00d4ff" stroke-width="1.5"/>
+  <!-- Mask stitches -->
+  <line x1="200" y1="162" x2="200" y2="218" stroke="#00d4ff" stroke-width="0.8" stroke-opacity="0.4"/>
+
+  <!-- Shoulders / body -->
+  <path d="M140 220 Q120 255 108 310 L292 310 Q280 255 260 220 Z"
+    fill="#070f22" stroke="#00d4ff" stroke-width="1.5"/>
+  <!-- Chest armor line -->
+  <path d="M158 255 L200 240 L242 255 L242 295 L158 295 Z"
+    fill="#001a33" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.7"/>
+  <!-- Ninja star on chest -->
+  <g transform="translate(200,272)" filter="url(#neon)">
+    <polygon points="0,-14 3.5,-3.5 14,0 3.5,3.5 0,14 -3.5,3.5 -14,0 -3.5,-3.5"
+      fill="#00d4ff" opacity="0.85"/>
+  </g>
+
+  <!-- Arms -->
+  <path d="M140 225 Q100 240 90 280 Q95 290 108 285 Q115 255 148 240 Z"
+    fill="#0a1628" stroke="#00d4ff" stroke-width="1.2"/>
+  <path d="M260 225 Q300 240 310 280 Q305 290 292 285 Q285 255 252 240 Z"
+    fill="#0a1628" stroke="#00d4ff" stroke-width="1.2"/>
+
+  <!-- Katana (right side) -->
+  <g transform="rotate(-35, 310, 200)" filter="url(#neon)">
+    <rect x="298" y="130" width="4" height="120" rx="1" fill="#00d4ff" opacity="0.9"/>
+    <rect x="288" y="240" width="24" height="8" rx="2" fill="#00d4ff" opacity="0.6"/>
+  </g>
+
+  <!-- Store name text -->
+  <text x="200" y="345" text-anchor="middle" font-family="'Black Ops One', monospace"
+    font-size="18" fill="#00d4ff" filter="url(#neon)" letter-spacing="3">NINJA VIP</text>
+  <text x="200" y="368" text-anchor="middle" font-family="'Black Ops One', monospace"
+    font-size="14" fill="#00d4ff" opacity="0.7" letter-spacing="4">STORE</text>
+</svg>
