@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -80,28 +81,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "NINJA VIP STORE | Digital Assets" },
       { name: "description", content: "Premium ninja-style wallpapers, thumbnails, posters, overlays, and creator asset packs for gaming pages." },
       { name: "author", content: "NINJA VIP STORE" },
-      // ── Security headers (via meta where HTTP headers can't be set) ──
-      // Prevent MIME-type sniffing
-      { httpEquiv: "X-Content-Type-Options", content: "nosniff" },
-      // Block this page from being loaded in iframes (clickjacking defence)
-      { httpEquiv: "X-Frame-Options", content: "SAMEORIGIN" },
-      // Limit referrer info sent to external Telegram links
-      { name: "referrer", content: "strict-origin-when-cross-origin" },
-      // Basic CSP: allow assets from self + Google Fonts + t.me (navigations only)
-      {
-        httpEquiv: "Content-Security-Policy",
-        content: [
-          "default-src 'self'",
-          "script-src 'self' 'unsafe-inline'",
-          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-          "font-src 'self' https://fonts.gstatic.com",
-          // Allow same-origin (includes /__l5e/ Lovable asset proxy) + common CDNs
-          "img-src 'self' data: blob: https:",
-          "connect-src 'self'",
-          "frame-ancestors 'none'",
-        ].join("; "),
-      },
-      // Open Graph
       { property: "og:title", content: "NINJA VIP STORE | Digital Assets" },
       { property: "og:description", content: "Premium ninja-style digital assets, creator packs, wallpapers, thumbnails, posters, and overlays." },
       { property: "og:type", content: "website" },
@@ -137,11 +116,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" style={{ backgroundColor: "#050a18", colorScheme: "dark" }}>
       <head>
+        <meta name="theme-color" content="#050a18" />
         <HeadContent />
       </head>
-      <body>
+      <body style={{ backgroundColor: "#050a18" }}>
         {children}
         <Scripts />
       </body>
@@ -156,6 +136,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <Toaster />
     </QueryClientProvider>
   );
 }

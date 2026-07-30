@@ -151,9 +151,10 @@
   }
 
   html {
+    color-scheme: dark;
+    background-color: oklch(0.11 0.05 260);
     scroll-behavior: smooth;
-    /* Prevent horizontal overflow which can be exploited for clickjacking UI redressing */
-    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -161,21 +162,37 @@
     color: var(--color-foreground);
     font-family: var(--font-body);
     letter-spacing: 0;
-    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    animation: page-enter 0.5s ease-out both;
   }
 
-  /* Smooth scroll offset so fixed header doesn't cover sections */
-  #top, #assets, #pricing, #contact {
-    scroll-margin-top: 88px;
+  img {
+    background-color: transparent;
   }
 
-  /* Accessible focus rings — keyboard/tab navigation */
-  :focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    body,
+    body * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 
 @layer components {
   .store-shell {
@@ -229,6 +246,27 @@
     position: relative;
   }
 
+  .hero-img-fade {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 8px, 0);
+    will-change: opacity, transform;
+    transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-img-fade.is-loaded {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-img-fade {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+
   .hero-image-frame::after {
     content: "";
     position: absolute;
@@ -258,37 +296,7 @@
   .asset-card,
   .pricing-panel,
   .price-row {
-    transition: border-color 220ms cubic-bezier(0.4, 0, 0.2, 1), transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* Missing utility used in index.tsx */
-  .hover-scale {
-    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .hover-scale:hover {
-    transform: scale(1.04);
-  }
-
-  /* Smooth story link underline animation */
-  .story-link {
-    position: relative;
-  }
-
-  .story-link::after {
-    content: "";
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: var(--primary);
-    border-radius: 9999px;
-    transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .story-link:hover::after {
-    width: 100%;
+    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
   }
 
   .asset-card:hover,
@@ -313,13 +321,24 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
+    overflow: hidden;
+    contain: strict;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 60%, black 20%, transparent 75%);
+    opacity: 0.35;
+  }
+
+  .grid-floor::before {
+    content: "";
+    position: absolute;
+    inset: -60px 0 0 0;
+    height: calc(100% + 120px);
     background-image:
       linear-gradient(color-mix(in oklab, var(--neon-green) 40%, transparent) 1px, transparent 1px),
       linear-gradient(90deg, color-mix(in oklab, var(--neon-green) 40%, transparent) 1px, transparent 1px);
     background-size: 60px 60px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 60%, black 20%, transparent 75%);
     animation: grid-scroll 12s linear infinite;
-    opacity: 0.35;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
   }
 
   .scanlines::before {
@@ -344,8 +363,12 @@
     filter: blur(70px);
     pointer-events: none;
     opacity: 0.55;
-    animation: orb-drift 14s ease-in-out infinite;
+    animation: orb-drift 18s ease-in-out infinite;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
   }
+
 
   .glow-orb--green {
     background: var(--neon-green);
@@ -384,6 +407,8 @@
       0 0 14px color-mix(in oklab, var(--neon-cyan) 25%, transparent);
     animation: neon-wave 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
     will-change: transform, text-shadow;
+    backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
   }
 
 
@@ -427,6 +452,8 @@
       transparent 360deg);
     filter: blur(40px);
     animation: border-spin 10s linear infinite;
+    will-change: transform;
+    backface-visibility: hidden;
     opacity: 0.45;
     pointer-events: none;
     z-index: -1;
@@ -442,7 +469,6 @@
     position: relative;
     overflow: hidden;
     text-shadow: 0 0 10px color-mix(in oklab, var(--primary-foreground) 40%, transparent);
-    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow:
       0 0 0 1px color-mix(in oklab, var(--neon-green) 70%, transparent),
       0 0 24px color-mix(in oklab, var(--neon-green) 45%, transparent),
@@ -455,7 +481,7 @@
     inset: 0;
     background: linear-gradient(120deg, transparent 30%, color-mix(in oklab, white 55%, transparent) 50%, transparent 70%);
     transform: translateX(-120%);
-    transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 700ms ease;
   }
 
   .cta-primary:hover::after {
@@ -466,7 +492,6 @@
     border: 1px solid color-mix(in oklab, var(--neon-cyan) 55%, transparent) !important;
     color: var(--neon-cyan) !important;
     box-shadow: inset 0 0 12px color-mix(in oklab, var(--neon-cyan) 15%, transparent);
-    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1), border-color 220ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .cta-secondary:hover {
@@ -509,28 +534,16 @@
   .logo-pulse {
     animation: logo-pulse 2.4s ease-in-out infinite;
   }
-
-  /* Breathing / alive effect on the hero ninja image */
-  .ninja-breathe {
-    animation: ninja-breathe 4s ease-in-out infinite;
-    will-change: filter, transform;
-    transform-origin: center center;
-  }
-
-  /* Glow ring pulses opacity in sync with breathing */
-  .ninja-glow-ring {
-    animation: ninja-glow-ring 4s ease-in-out infinite;
-  }
 }
 
 @keyframes grid-scroll {
-  0% { background-position: 0 0; }
-  100% { background-position: 0 60px; }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 60px, 0); }
 }
 
 @keyframes orb-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(30px, -20px) scale(1.1); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(30px, -20px, 0) scale(1.08); }
 }
 
 @keyframes flicker {
@@ -544,19 +557,19 @@
 
 @keyframes neon-wave {
   0%, 100% {
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     text-shadow:
       0 0 6px color-mix(in oklab, var(--neon-cyan) 45%, transparent),
       0 0 14px color-mix(in oklab, var(--neon-cyan) 25%, transparent);
   }
   10% {
-    transform: translateY(-4px) scale(1.04);
+    transform: translate3d(0, -4px, 0) scale(1.04);
     text-shadow:
       0 0 8px color-mix(in oklab, var(--neon-cyan) 70%, transparent),
       0 0 20px color-mix(in oklab, var(--neon-cyan) 55%, transparent);
   }
   20% {
-    transform: translateY(-9px) scale(1.1);
+    transform: translate3d(0, -9px, 0) scale(1.1);
     text-shadow:
       0 0 12px color-mix(in oklab, var(--neon-cyan) 100%, transparent),
       0 0 28px color-mix(in oklab, var(--neon-cyan) 85%, transparent),
@@ -565,13 +578,13 @@
       -1.5px 0 0 color-mix(in oklab, var(--neon-cyan) 65%, transparent);
   }
   32% {
-    transform: translateY(-4px) scale(1.04);
+    transform: translate3d(0, -4px, 0) scale(1.04);
     text-shadow:
       0 0 8px color-mix(in oklab, var(--neon-cyan) 70%, transparent),
       0 0 20px color-mix(in oklab, var(--neon-cyan) 55%, transparent);
   }
   50%, 100% {
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     text-shadow:
       0 0 6px color-mix(in oklab, var(--neon-cyan) 45%, transparent),
       0 0 14px color-mix(in oklab, var(--neon-cyan) 25%, transparent);
@@ -581,9 +594,7 @@
 
 
 @keyframes border-spin {
-  /* Only animate --angle for conic-gradient; remove transform:rotate to avoid double-spin bug */
-  from { --angle: 0deg; }
-  to { --angle: 360deg; }
+  to { --angle: 360deg; transform: rotate(360deg); }
 }
 
 @keyframes magenta-pulse {
@@ -602,54 +613,6 @@
 @keyframes logo-pulse {
   0%, 100% { box-shadow: 0 0 12px color-mix(in oklab, var(--neon-green) 45%, transparent); }
   50% { box-shadow: 0 0 24px color-mix(in oklab, var(--neon-green) 80%, transparent), 0 0 40px color-mix(in oklab, var(--neon-cyan) 40%, transparent); }
-}
-
-/* ─── Realistic ninja breathing ───────────────────────────────────────────
-   Real breathing = almost NO movement, just a slow glow that inhales
-   (brightens) then exhales (dims). Chest rises 0.8% max. Feels alive,
-   not cartoonish.
-   Timing: 4 s per cycle  — inhale 0→45%, hold 45→55%, exhale 55→100%
-──────────────────────────────────────────────────────────────────────── */
-@keyframes ninja-breathe {
-  0% {
-    transform: scale(1);
-    filter:
-      brightness(0.92)
-      drop-shadow(0 0  8px color-mix(in oklab, var(--neon-cyan) 40%, transparent))
-      drop-shadow(0 0 18px color-mix(in oklab, var(--neon-cyan) 18%, transparent));
-  }
-  /* inhale peak */
-  45% {
-    transform: scale(1.008);
-    filter:
-      brightness(1.08)
-      drop-shadow(0 0 16px color-mix(in oklab, var(--neon-cyan) 80%, transparent))
-      drop-shadow(0 0 36px color-mix(in oklab, var(--neon-cyan) 45%, transparent))
-      drop-shadow(0 0 60px color-mix(in oklab, var(--neon-green) 25%, transparent));
-  }
-  /* brief hold at top */
-  55% {
-    transform: scale(1.008);
-    filter:
-      brightness(1.06)
-      drop-shadow(0 0 14px color-mix(in oklab, var(--neon-cyan) 70%, transparent))
-      drop-shadow(0 0 30px color-mix(in oklab, var(--neon-cyan) 38%, transparent));
-  }
-  /* exhale back to rest */
-  100% {
-    transform: scale(1);
-    filter:
-      brightness(0.92)
-      drop-shadow(0 0  8px color-mix(in oklab, var(--neon-cyan) 40%, transparent))
-      drop-shadow(0 0 18px color-mix(in oklab, var(--neon-cyan) 18%, transparent));
-  }
-}
-
-/* Ring just gently pulses opacity — no spinning conflict */
-@keyframes ninja-glow-ring {
-  0%, 100% { opacity: 0.30; }
-  48%       { opacity: 0.65; }
-  55%       { opacity: 0.65; }
 }
 
 @property --angle {
@@ -680,37 +643,53 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .cta-primary,
-  .cta-secondary,
   .asset-card,
   .price-row,
   .stat-tile,
-  .pricing-panel,
-  .hover-scale,
-  .story-link::after {
+  .pricing-panel {
     transition: none;
-    animation: none;
   }
 
   .cta-primary:hover,
-  .cta-secondary:hover,
   .asset-card:hover,
-  .price-row:hover,
-  .hover-scale:hover {
+  .price-row:hover {
     transform: none;
   }
+}
 
-  .neon-letter,
-  .grid-floor,
-  .glow-orb,
-  .logo-pulse,
-  .hero-ring,
-  .neon-border::before,
-  .featured-panel {
-    animation: none;
+@utility admin-logo-glow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  padding: 4px;
+  border: 2px solid color-mix(in oklab, var(--primary) 70%, transparent);
+  box-shadow:
+    0 0 12px color-mix(in oklab, var(--primary) 70%, transparent),
+    0 0 32px color-mix(in oklab, var(--primary) 45%, transparent),
+    inset 0 0 18px color-mix(in oklab, var(--primary) 35%, transparent);
+  animation: admin-logo-pulse 2.8s ease-in-out infinite;
+}
+
+@utility admin-logo-text {
+  text-shadow:
+    0 0 6px color-mix(in oklab, var(--primary) 90%, transparent),
+    0 0 18px color-mix(in oklab, var(--primary) 60%, transparent),
+    0 0 34px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+@keyframes admin-logo-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 10px color-mix(in oklab, var(--primary) 60%, transparent),
+      0 0 26px color-mix(in oklab, var(--primary) 35%, transparent),
+      inset 0 0 14px color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 20px color-mix(in oklab, var(--primary) 95%, transparent),
+      0 0 48px color-mix(in oklab, var(--primary) 60%, transparent),
+      inset 0 0 24px color-mix(in oklab, var(--primary) 45%, transparent);
   }
 }

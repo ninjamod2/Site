@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   Crown,
@@ -13,35 +14,30 @@ import {
   Trophy,
 } from "lucide-react";
 
-// Using the local ninja mascot image (works both locally and on deployed site)
-const NINJA_LOGO_URL = "/ninja-mascot.png";
+import ninjaLogo from "../assets/ninja-logo.gif.asset.json";
+import { plansQuery, settingsQuery, trackVisit, DEFAULT_SETTINGS, DEFAULT_LOGO_IMAGE } from "@/lib/store-data";
 
 // No head() here: the home route inherits title/description/og/twitter from
 // __root.tsx, and ships no og:image so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    links: [
+      { rel: "preload", as: "image", href: DEFAULT_LOGO_IMAGE, fetchpriority: "high" },
+    ],
+  }),
   component: Index,
 });
 
-const LOGO_FONTS = [
-  { name: "Wallpoet", css: '"Wallpoet", system-ui' },
-  { name: "Black Ops One", css: '"Black Ops One", system-ui' },
-  { name: "Audiowide", css: '"Audiowide", system-ui' },
-  { name: "Bungee Inline", css: '"Bungee Inline", system-ui' },
-  { name: "Rubik Mono One", css: '"Rubik Mono One", system-ui' },
-  { name: "Faster One", css: '"Faster One", system-ui' },
-  { name: "Monoton", css: '"Monoton", system-ui' },
-];
 
-
-const androidPacks = [
+const FALLBACK_ANDROID = [
   { label: "1 Day", price: "₹149" },
   { label: "1 Week", price: "₹499" },
   { label: "1 Month", price: "₹1299" },
   { label: "2 Months", price: "₹1799" },
 ];
 
-const iosPacks = [
+const FALLBACK_IOS = [
   { label: "1 Day", price: "₹199" },
   { label: "1 Week", price: "₹849" },
   { label: "1 Month", price: "₹2399" },
@@ -49,63 +45,46 @@ const iosPacks = [
 ];
 
 
-const assetTypes = [
-  { icon: ImageIcon, title: "ID Store", body: "Premium gaming IDs and account bundles ready for buyers.", href: "https://t.me/+XJA_yf7flP80MGVl" },
-  { icon: Trophy, title: "VIP Files", body: "Exclusive VIP-tier files, drops, and premium creator content.", href: "https://t.me/+gJHMH0J6oPs2ZjM1" },
-  { icon: Sparkles, title: "YouTuber Files", body: "Ready-to-use files, overlays, and packs made for YouTubers.", href: "https://t.me/+gJHMH0J6oPs2ZjM1" },
-
-];
-
 function Index() {
-  const [logoFont, setLogoFont] = useState<string>(LOGO_FONTS[0].css);
-
-  // Restore saved font on mount
   useEffect(() => {
-    const saved = localStorage.getItem("ninja-logo-font");
-    if (saved) setLogoFont(saved);
+    void trackVisit();
   }, []);
 
-  // Smooth scroll for all in-page hash links (prevents instant jump)
-  useEffect(() => {
-    const handleHashClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const anchor = target.closest("a");
-      if (!anchor) return;
-      const href = anchor.getAttribute("href");
-      if (!href || !href.startsWith("#")) return;
-      const sectionId = href.slice(1);
-      const section = document.getElementById(sectionId);
-      if (!section) return;
-      e.preventDefault();
-      section.scrollIntoView({ behavior: "smooth", block: "start" });
-      // Update URL hash without jumping
-      window.history.pushState(null, "", href);
-    };
-    document.addEventListener("click", handleHashClick);
-    return () => document.removeEventListener("click", handleHashClick);
-  }, []);
+  const { data: plans } = useQuery(plansQuery);
+  const { data: settingsData } = useQuery(settingsQuery);
+  const s = settingsData ?? DEFAULT_SETTINGS;
+  const logoFont = s.logo_font || DEFAULT_SETTINGS.logo_font;
+  const heroImage = s.hero_image_url || ninjaLogo.url || DEFAULT_LOGO_IMAGE;
+  const onImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    if (e.currentTarget.src.endsWith(DEFAULT_LOGO_IMAGE)) return;
+    e.currentTarget.src = DEFAULT_LOGO_IMAGE;
+  };
 
-  const pickFont = useCallback((css: string) => {
-    setLogoFont(css);
-    localStorage.setItem("ninja-logo-font", css);
-  }, []);
+
+  const byPlatform = (platform: string, fallback: Array<{ label: string; price: string }>) => {
+    const rows = (plans ?? []).filter((p) => p.platform === platform);
+    return rows.length ? rows.map((p) => ({ label: p.label, price: p.price })) : fallback;
+  };
+  const androidPacks = byPlatform("android", FALLBACK_ANDROID);
+  const iosPacks = byPlatform("ios", FALLBACK_IOS);
+  const stresserPacks = byPlatform("stresser", [
+    { label: "1 Day", price: "₹199" },
+    { label: "1 Week", price: "₹799" },
+    { label: "1 Month", price: "₹2299" },
+  ]);
+
+  const assetTypes = [
+    { icon: ImageIcon, title: "ID Store", body: "Premium gaming IDs and account bundles ready for buyers.", href: s.id_store_link },
+    { icon: Trophy, title: "VIP Files", body: "Exclusive VIP-tier files, drops, and premium creator content.", href: s.vip_files_link },
+    { icon: Sparkles, title: "YouTuber Files", body: "Ready-to-use files, overlays, and packs made for YouTubers.", href: s.youtuber_files_link },
+  ];
 
   return (
     <main className="store-shell scanlines relative min-h-screen overflow-hidden bg-background text-foreground">
       <header className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
         <a href="#top" className="group flex items-center gap-3" aria-label="NINJA VIP STORE home">
           <span className="logo-pulse grid size-11 place-items-center overflow-hidden rounded-md border border-primary/60 bg-card">
-            <img
-              src={NINJA_LOGO_URL}
-              alt="Ninja mascot"
-              className="size-full object-cover"
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (!img.src.includes("ninja-placeholder.svg")) {
-                  img.src = "/ninja-placeholder.svg";
-                }
-              }}
-            />
+            <img src={heroImage} onError={onImgError} loading="eager" decoding="async" fetchPriority="high" alt="Ninja mascot" className="size-full object-cover" />
           </span>
           <span className="font-display text-lg font-black uppercase tracking-wider">NINJA VIP STORE</span>
         </a>
@@ -125,7 +104,7 @@ function Index() {
         <div className="relative z-10 max-w-2xl">
           <div className="chip-neon mb-6 inline-flex items-center gap-2 rounded-md bg-card/70 px-3 py-2 text-sm font-bold uppercase tracking-wider text-primary backdrop-blur">
             <ShieldCheck className="size-4" aria-hidden="true" />
-            Legit digital gaming assets
+            {s.hero_tagline}
           </div>
           <h1 className="neon-title text-5xl font-black uppercase leading-none sm:text-6xl lg:text-7xl" style={{ fontFamily: logoFont }}>
             {(() => {
@@ -145,24 +124,6 @@ function Index() {
             })()}
           </h1>
 
-          <div className="mt-5 flex flex-wrap gap-2" role="radiogroup" aria-label="Logo font picker">
-            {LOGO_FONTS.map((f) => {
-              const active = f.css === logoFont;
-              return (
-                <button
-                  key={f.name}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => pickFont(f.css)}
-                  style={{ fontFamily: f.css }}
-                  className={`rounded-md border px-3 py-2 text-sm uppercase tracking-wider transition ${active ? "border-primary bg-primary/15 text-primary shadow-neon-lg" : "border-border bg-card/60 text-muted-foreground hover:border-primary hover:text-primary"}`}
-                >
-                  {f.name}
-                </button>
-              );
-            })}
-          </div>
 
 
 
@@ -193,21 +154,23 @@ function Index() {
         </div>
 
         <div className="hero-visual relative z-0">
-          <div className="hero-ring ninja-glow-ring" aria-hidden="true" />
+          <div className="hero-ring" aria-hidden="true" />
           <div className="hero-image-frame neon-border clip-esports rounded-lg border border-primary/40 bg-card/50 p-2 backdrop-blur">
             <img
-              src={NINJA_LOGO_URL}
+              src={heroImage}
+              ref={(el) => { if (el?.complete) el.classList.add("is-loaded"); }}
+              onError={onImgError}
+              onLoad={(e) => e.currentTarget.classList.add("is-loaded")}
+
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               alt="Ninja VIP Store mascot with blue flame aura"
               width={1024}
               height={1024}
-              className="ninja-breathe clip-esports aspect-square w-full rounded-md object-cover"
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (!img.src.includes("ninja-placeholder.svg")) {
-                  img.src = "/ninja-placeholder.svg";
-                }
-              }}
+              className="hero-img-fade clip-esports aspect-square w-full rounded-md object-cover"
             />
+
           </div>
           <div className="float-badge left-badge chip-neon clip-esports rounded-md bg-card/90 p-4 backdrop-blur">
             <Smartphone className="mb-3 size-6 text-secondary" aria-hidden="true" />
@@ -227,7 +190,7 @@ function Index() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-sm font-black uppercase text-primary">Digital Assets</p>
-            <h2 className="mt-3 font-display text-4xl font-black uppercase leading-tight sm:text-5xl">Store ready for gamers & creators</h2>
+            <h2 className="mt-3 font-display text-4xl font-black uppercase leading-tight sm:text-5xl">{s.assets_heading}</h2>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {assetTypes.map((asset) => {
@@ -266,8 +229,11 @@ function Index() {
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <PricingPanel title="Android Packs" subtitle="Portrait-first assets for Android gamers" packs={androidPacks} />
-          <PricingPanel title="iOS Packs" subtitle="Clean iPhone-ready creator bundles" packs={iosPacks} featured />
+          <PricingPanel title="Android Packs" subtitle="Portrait-first assets for Android gamers" packs={androidPacks} adminLink={s.telegram_admin} featured />
+          <PricingPanel title="iOS Packs" subtitle="Clean iPhone-ready creator bundles" packs={iosPacks} adminLink={s.telegram_admin} featured />
+        </div>
+        <div className="mt-5 grid gap-5">
+          <PricingPanel title="Server Stresser Packs" subtitle="High-power stress testing plans" packs={stresserPacks} adminLink={s.telegram_admin} featured />
         </div>
       </section>
 
@@ -282,15 +248,15 @@ function Index() {
               Tap the channel for latest packs or message admin for custom thumbnails, banners, clan posters, and tournament art.
             </p>
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              <a href="https://t.me/+gJHMH0J6oPs2ZjM1" target="_blank" rel="noreferrer" className="cta-primary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
+              <a href={s.telegram_channel} target="_blank" rel="noreferrer" className="cta-primary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
                 Telegram Channel
                 <Send className="size-4" aria-hidden="true" />
               </a>
-              <a href="https://t.me/NINJAGAMEROP" target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
+              <a href={s.telegram_admin} target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
                 Message Admin
                 <MessageCircle className="size-4" aria-hidden="true" />
               </a>
-              <a href="https://t.me/+XJA_yf7flP80MGVl" target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
+              <a href={s.id_store_link} target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
                 ID Store
                 <ImageIcon className="size-4" aria-hidden="true" />
               </a>
@@ -307,11 +273,13 @@ function PricingPanel({
   title,
   subtitle,
   packs,
+  adminLink,
   featured = false,
 }: {
   title: string;
   subtitle: string;
   packs: Array<{ label: string; price: string }>;
+  adminLink: string;
   featured?: boolean;
 }) {
   return (
@@ -328,7 +296,7 @@ function PricingPanel({
       <div className="grid gap-3">
         {packs.map((pack) => {
           const message = `Hi Admin, I want to buy the ${title} - ${pack.label} plan (${pack.price}) from NINJA VIP STORE. Please share the payment details.`;
-          const href = `https://t.me/NINJAGAMEROP?text=${encodeURIComponent(message)}`;
+          const href = `${adminLink}?text=${encodeURIComponent(message)}`;
           return (
             <a
               key={pack.label}
