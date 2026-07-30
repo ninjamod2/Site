@@ -14,8 +14,7 @@ import {
   Trophy,
 } from "lucide-react";
 
-import ninjaLogo from "../assets/ninja-logo.gif.asset.json";
-import { plansQuery, settingsQuery, trackVisit, DEFAULT_SETTINGS, DEFAULT_LOGO_IMAGE } from "@/lib/store-data";
+import { plansQuery, settingsQuery, siteLinksQuery, trackVisit, DEFAULT_SETTINGS, DEFAULT_LOGO_IMAGE } from "@/lib/store-data";
 
 // No head() here: the home route inherits title/description/og/twitter from
 // __root.tsx, and ships no og:image so serve-time hosting can inject the
@@ -23,7 +22,7 @@ import { plansQuery, settingsQuery, trackVisit, DEFAULT_SETTINGS, DEFAULT_LOGO_I
 export const Route = createFileRoute("/")({
   head: () => ({
     links: [
-      { rel: "preload", as: "image", href: DEFAULT_LOGO_IMAGE, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: DEFAULT_LOGO_IMAGE, fetchPriority: "high" },
     ],
   }),
   component: Index,
@@ -53,8 +52,16 @@ function Index() {
   const { data: plans } = useQuery(plansQuery);
   const { data: settingsData } = useQuery(settingsQuery);
   const s = settingsData ?? DEFAULT_SETTINGS;
+  const { data: linksData } = useQuery(siteLinksQuery);
+  const links = linksData ?? {
+    telegram_channel: "",
+    telegram_admin: "",
+    id_store_link: "",
+    vip_files_link: "",
+    youtuber_files_link: "",
+  };
   const logoFont = s.logo_font || DEFAULT_SETTINGS.logo_font;
-  const heroImage = s.hero_image_url || ninjaLogo.url || DEFAULT_LOGO_IMAGE;
+  const heroImage = s.hero_image_url || DEFAULT_LOGO_IMAGE;
   const onImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
     if (e.currentTarget.src.endsWith(DEFAULT_LOGO_IMAGE)) return;
     e.currentTarget.src = DEFAULT_LOGO_IMAGE;
@@ -74,9 +81,9 @@ function Index() {
   ]);
 
   const assetTypes = [
-    { icon: ImageIcon, title: "ID Store", body: "Premium gaming IDs and account bundles ready for buyers.", href: s.id_store_link },
-    { icon: Trophy, title: "VIP Files", body: "Exclusive VIP-tier files, drops, and premium creator content.", href: s.vip_files_link },
-    { icon: Sparkles, title: "YouTuber Files", body: "Ready-to-use files, overlays, and packs made for YouTubers.", href: s.youtuber_files_link },
+    { icon: ImageIcon, title: "ID Store", body: "Premium gaming IDs and account bundles ready for buyers.", href: links.id_store_link },
+    { icon: Trophy, title: "VIP Files", body: "Exclusive VIP-tier files, drops, and premium creator content.", href: links.vip_files_link },
+    { icon: Sparkles, title: "YouTuber Files", body: "Ready-to-use files, overlays, and packs made for YouTubers.", href: links.youtuber_files_link },
   ];
 
   return (
@@ -229,11 +236,11 @@ function Index() {
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <PricingPanel title="Android Packs" subtitle="Portrait-first assets for Android gamers" packs={androidPacks} adminLink={s.telegram_admin} featured />
-          <PricingPanel title="iOS Packs" subtitle="Clean iPhone-ready creator bundles" packs={iosPacks} adminLink={s.telegram_admin} featured />
+          <PricingPanel title="Android Packs" subtitle="Portrait-first assets for Android gamers" packs={androidPacks} adminLink={links.telegram_admin} featured />
+          <PricingPanel title="iOS Packs" subtitle="Clean iPhone-ready creator bundles" packs={iosPacks} adminLink={links.telegram_admin} featured />
         </div>
         <div className="mt-5 grid gap-5">
-          <PricingPanel title="Server Stresser Packs" subtitle="High-power stress testing plans" packs={stresserPacks} adminLink={s.telegram_admin} featured />
+          <PricingPanel title="Server Stresser Packs" subtitle="High-power stress testing plans" packs={stresserPacks} adminLink={links.telegram_admin} featured />
         </div>
       </section>
 
@@ -248,15 +255,15 @@ function Index() {
               Tap the channel for latest packs or message admin for custom thumbnails, banners, clan posters, and tournament art.
             </p>
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              <a href={s.telegram_channel} target="_blank" rel="noreferrer" className="cta-primary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
+              <a href={links.telegram_channel} target="_blank" rel="noreferrer" className="cta-primary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
                 Telegram Channel
                 <Send className="size-4" aria-hidden="true" />
               </a>
-              <a href={s.telegram_admin} target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
+              <a href={links.telegram_admin} target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
                 Message Admin
                 <MessageCircle className="size-4" aria-hidden="true" />
               </a>
-              <a href={s.id_store_link} target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
+              <a href={links.id_store_link} target="_blank" rel="noreferrer" className="cta-secondary inline-flex items-center justify-center gap-2 rounded-md px-5 py-4 text-sm font-black uppercase transition">
                 ID Store
                 <ImageIcon className="size-4" aria-hidden="true" />
               </a>

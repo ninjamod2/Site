@@ -21,6 +21,7 @@ export const Route = createFileRoute("/admin")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  ssr: false,
   component: AdminPage,
 });
 
@@ -115,14 +116,18 @@ function AuthCard({ onDemo }: { onDemo: () => void }) {
         if (error) throw error;
         toast.success("Signed in");
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: `${window.location.origin}/admin` },
         });
         if (error) throw error;
-        toast.success("Account created. You can sign in now.");
-        setMode("signin");
+        if (data.session) {
+          toast.success("Account created and signed in");
+        } else {
+          toast.success("Account created. Check your email to confirm, then sign in.");
+          setMode("signin");
+        }
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");

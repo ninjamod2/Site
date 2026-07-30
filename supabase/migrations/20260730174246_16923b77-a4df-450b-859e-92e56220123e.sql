@@ -1,0 +1,1 @@
+UPDATE public.site_settings SET value = '/ninja-logo.gif' WHERE key = 'hero_image_url' AND value LIKE '/__l5e/%';

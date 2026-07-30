@@ -19,15 +19,11 @@ export const LOGO_FONTS = [
   { name: "Monoton", css: '"Monoton", system-ui' },
 ];
 
-export const DEFAULT_LOGO_IMAGE =
-  "/__l5e/assets-v1/b205e3b4-d3cb-4eb6-b451-5f8677c384a4/ninja-logo.gif";
+export const DEFAULT_LOGO_IMAGE = "/ninja-logo.gif";
 
+// NOTE: Telegram links are intentionally NOT here — they are not public API
+// data. They come from the getSiteLinks server function (site-links.functions).
 export const DEFAULT_SETTINGS: Record<string, string> = {
-  telegram_channel: "https://t.me/+gJHMH0J6oPs2ZjM1",
-  telegram_admin: "https://t.me/NINJAGAMEROP",
-  id_store_link: "https://t.me/+XJA_yf7flP80MGVl",
-  vip_files_link: "https://t.me/+gJHMH0J6oPs2ZjM1",
-  youtuber_files_link: "https://t.me/+gJHMH0J6oPs2ZjM1",
   hero_tagline: "Legit digital gaming assets",
   assets_heading: "Store ready for gamers & creators",
   logo_font: LOGO_FONTS[0].css,
@@ -94,3 +90,12 @@ export async function trackVisit() {
     session_id: sessionId,
   });
 }
+
+export const siteLinksQuery = queryOptions({
+  queryKey: ["site_links"],
+  queryFn: async () => {
+    const { getSiteLinks } = await import("@/lib/site-links.functions");
+    return getSiteLinks();
+  },
+  staleTime: 5 * 60 * 1000,
+});
